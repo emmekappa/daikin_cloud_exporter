@@ -135,9 +135,12 @@ export class DaikinDataParser {
       const consumptionData = controlPoint.consumptionData?.value;
 
       // Calcola i consumi giornalieri, settimanali e mensili
-      const consumptionToday = consumptionData?.electrical?.cooling?.d?.reduce((a: number, b: number) => a + b, 0) || 0;
-      const consumptionThisWeek = consumptionData?.electrical?.cooling?.w?.reduce((a: number, b: number) => a + b, 0) || 0;
-      const consumptionThisMonth = consumptionData?.electrical?.cooling?.m?.reduce((a: number, b: number) => a + b, 0) || 0;
+      const sum = (arr: number[] | undefined) =>
+	  Array.isArray(arr) ? arr.filter(x => typeof x === 'number').reduce((a, b) => a + b, 0) : 0;
+
+      const consumptionToday = sum(consumptionData?.electrical?.cooling?.d) + sum(consumptionData?.electrical?.heating?.d);
+      const consumptionThisWeek = sum(consumptionData?.electrical?.cooling?.w) + sum(consumptionData?.electrical?.heating?.w);
+      const consumptionThisMonth = sum(consumptionData?.electrical?.cooling?.m) + sum(consumptionData?.electrical?.heating?.m);
 
       // Determina la temperatura target basata sulla modalità operativa
       let targetTemperature: number | undefined;
